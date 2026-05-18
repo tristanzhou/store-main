@@ -257,6 +257,12 @@ components:
               format: int64
             description:
               type: string
+        productIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+          description: List of product IDs contained in this order
     Customer:
       title: Customer
       type: object

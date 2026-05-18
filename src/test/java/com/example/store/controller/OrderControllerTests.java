@@ -54,6 +54,7 @@ class OrderControllerTests {
         orderDTO.setId(1L);
         orderDTO.setDescription("Test Order");
         orderDTO.setCustomer(customerDTO);
+        orderDTO.setProductIds(List.of(10L, 20L));
     }
 
     @Test
@@ -76,7 +77,9 @@ class OrderControllerTests {
         mockMvc.perform(get("/orders"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].description").value("Test Order"))
-                .andExpect(jsonPath("$.content[0].customer.name").value("John Doe"));
+                .andExpect(jsonPath("$.content[0].customer.name").value("John Doe"))
+                .andExpect(jsonPath("$.content[0].productIds").isArray())
+                .andExpect(jsonPath("$.content[0].productIds[0]").value(10));
     }
 
     @Test
@@ -87,7 +90,10 @@ class OrderControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.description").value("Test Order"))
-                .andExpect(jsonPath("$.customer.name").value("John Doe"));
+                .andExpect(jsonPath("$.customer.name").value("John Doe"))
+                .andExpect(jsonPath("$.productIds").isArray())
+                .andExpect(jsonPath("$.productIds[0]").value(10))
+                .andExpect(jsonPath("$.productIds[1]").value(20));
     }
 
     @Test

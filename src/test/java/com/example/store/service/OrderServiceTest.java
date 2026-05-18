@@ -4,6 +4,7 @@ import com.example.store.dto.OrderDTO;
 import com.example.store.dto.OrderRequest;
 import com.example.store.entity.Customer;
 import com.example.store.entity.Order;
+import com.example.store.entity.Product;
 import com.example.store.exception.ResourceNotFoundException;
 import com.example.store.mapper.OrderMapper;
 import com.example.store.repository.CustomerRepository;
@@ -160,6 +161,37 @@ class OrderServiceTest {
         assertEquals("Test Order", result.getDescription());
         verify(orderRepository, times(1)).findById(1L);
         verify(orderMapper, times(1)).orderToOrderDTO(order);
+    }
+
+    @Test
+    void testGetOrderById_WithProducts_ShouldIncludeProductIds() {
+        Product product1 = new Product();
+        product1.setId(10L);
+        product1.setDescription("Widget");
+
+        Product product2 = new Product();
+        product2.setId(20L);
+        product2.setDescription("Gadget");
+
+        order.setProducts(List.of(product1, product2));
+
+        OrderDTO dtoWithProducts = new OrderDTO();
+        dtoWithProducts.setId(1L);
+        dtoWithProducts.setDescription("Test Order");
+        dtoWithProducts.setProductIds(List.of(10L, 20L));
+
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderMapper.orderToOrderDTO(any(Order.class))).thenReturn(dtoWithProducts);
+
+        OrderDTO result = orderService.getOrderById(1L);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        assertNotNull(result.getProductIds());
+        assertEquals(2, result.getProductIds().size());
+        assertEquals(10L, result.getProductIds().get(0));
+        assertEquals(20L, result.getProductIds().get(1));
+        verify(orderRepository, times(1)).findById(1L);
     }
 
     @Test
