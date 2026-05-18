@@ -1,5 +1,5 @@
-date-- Create customer table
-CREATE TABLE customer (
+-- Create customer table
+CREATE TABLE customers (
                           id BIGSERIAL PRIMARY KEY,
                           name VARCHAR(255) NOT NULL
 );
@@ -9,5 +9,5 @@ CREATE TABLE orders (
                          id BIGSERIAL PRIMARY KEY,
                          description VARCHAR(255) NOT NULL,
                          customer_id BIGINT NOT NULL,
-                         CONSTRAINT fk_customer FOREIGN KEY (customer_id) REFERENCES customer (id)
+                         CONSTRAINT fk_customer FOREIGN KEY (customer_id) REFERENCES customers (id)
 );

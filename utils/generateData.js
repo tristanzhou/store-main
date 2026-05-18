@@ -5,7 +5,7 @@ const M = 10_000; // Number of orders
 
 // Generate customers
 for (let i = 1; i <= N; i++) {
-    console.log(`INSERT INTO customer (id, name) VALUES (${i}, '${faker.name.fullName()}');`);
+    console.log(`INSERT INTO customers (id, name) VALUES (${i}, '${faker.name.fullName()}');`);
 }
 
 // Generate orders
