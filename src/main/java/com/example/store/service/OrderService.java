@@ -9,6 +9,8 @@ public interface OrderService {
 
     List<OrderDTO> getAllOrders();
 
+    OrderDTO getOrderById(Long id);
+
     OrderDTO createOrder(OrderRequest request);
 
 }

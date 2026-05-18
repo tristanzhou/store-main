@@ -30,6 +30,15 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public OrderDTO getOrderById(Long id) {
+        Order order = orderRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", id));
+        return orderMapper.orderToOrderDTO(order);
+    }
+
+    @Override
     public OrderDTO createOrder(OrderRequest request) {
         // Fetch the customer
         Customer customer = customerRepository

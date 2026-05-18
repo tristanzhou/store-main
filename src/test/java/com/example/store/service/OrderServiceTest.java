@@ -144,4 +144,32 @@ class OrderServiceTest {
         verify(orderRepository, times(1)).findAll();
     }
 
+    @Test
+    void testGetOrderById_Success() {
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderMapper.orderToOrderDTO(any(Order.class))).thenReturn(orderDTO);
+
+        OrderDTO result = orderService.getOrderById(1L);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        assertEquals("Test Order", result.getDescription());
+        verify(orderRepository, times(1)).findById(1L);
+        verify(orderMapper, times(1)).orderToOrderDTO(order);
+    }
+
+    @Test
+    void testGetOrderById_NotFound_ShouldThrowException() {
+        when(orderRepository.findById(999L)).thenReturn(Optional.empty());
+
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> orderService.getOrderById(999L)
+        );
+
+        assertTrue(exception.getMessage().contains("Order"));
+        assertTrue(exception.getMessage().contains("999"));
+        verify(orderRepository, times(1)).findById(999L);
+    }
+
 }

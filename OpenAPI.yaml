@@ -51,6 +51,34 @@ paths:
                   format: int64
                 descriptioon:
                   type: string
+  '/orders/{id}':
+    get:
+      summary: Get Order by ID
+      tags:
+        - store
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: Order ID
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      operationId: getOrderById
+      description: Get a specific order by ID
   /customers:
     get:
       summary: Get Customers
