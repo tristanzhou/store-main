@@ -1,22 +1,20 @@
 package com.example.store.controller;
 
+import com.example.store.dto.CustomerDTO;
 import com.example.store.dto.CustomerRequest;
-import com.example.store.entity.Customer;
-import com.example.store.mapper.CustomerMapper;
-import com.example.store.repository.CustomerRepository;
+import com.example.store.service.CustomerService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentMatchers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -24,7 +22,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CustomerController.class)
-@ComponentScan(basePackageClasses = CustomerMapper.class)
 class CustomerControllerTests {
 
     @Autowired
@@ -34,9 +31,9 @@ class CustomerControllerTests {
     private ObjectMapper objectMapper;
 
     @MockitoBean
-    private CustomerRepository customerRepository;
+    private CustomerService customerService;
 
-    private Customer customer;
+    private CustomerDTO customerDTO;
     private CustomerRequest customerRequest;
 
     @BeforeEach
@@ -44,14 +41,14 @@ class CustomerControllerTests {
         customerRequest = new CustomerRequest();
         customerRequest.setName("John Doe");
 
-        customer = new Customer();
-        customer.setName("John Doe");
-        customer.setId(1L);
+        customerDTO = new CustomerDTO();
+        customerDTO.setId(1L);
+        customerDTO.setName("John Doe");
     }
 
     @Test
     void testCreateCustomer() throws Exception {
-        when(customerRepository.save(ArgumentMatchers.any(Customer.class))).thenReturn(customer);
+        when(customerService.createCustomer(any(CustomerRequest.class))).thenReturn(customerDTO);
 
         mockMvc.perform(post("/customers")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -62,7 +59,7 @@ class CustomerControllerTests {
 
     @Test
     void testGetAllCustomers() throws Exception {
-        when(customerRepository.findAll()).thenReturn(List.of(customer));
+        when(customerService.getAllCustomers()).thenReturn(List.of(customerDTO));
 
         mockMvc.perform(get("/customers"))
                 .andExpect(status().isOk())

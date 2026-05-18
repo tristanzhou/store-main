@@ -1,0 +1,107 @@
+package com.example.store.service;
+
+import com.example.store.dto.CustomerDTO;
+import com.example.store.dto.CustomerRequest;
+import com.example.store.entity.Customer;
+import com.example.store.mapper.CustomerMapper;
+import com.example.store.repository.CustomerRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class CustomerServiceTest {
+
+    @Mock
+    private CustomerRepository customerRepository;
+
+    @Mock
+    private CustomerMapper customerMapper;
+
+    @InjectMocks
+    private CustomerServiceImpl customerService;
+
+    private Customer customer;
+    private CustomerDTO customerDTO;
+    private CustomerRequest customerRequest;
+
+    @BeforeEach
+    void setUp() {
+        customerRequest = new CustomerRequest();
+        customerRequest.setName("John Doe");
+
+        customer = new Customer();
+        customer.setId(1L);
+        customer.setName("John Doe");
+
+        customerDTO = new CustomerDTO();
+        customerDTO.setId(1L);
+        customerDTO.setName("John Doe");
+    }
+
+    @Test
+    void testGetAllCustomers() {
+        when(customerRepository.findAll()).thenReturn(List.of(customer));
+        when(customerMapper.customersToCustomerDTOs(any(List.class))).thenReturn(List.of(customerDTO));
+
+        List<CustomerDTO> result = customerService.getAllCustomers();
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("John Doe", result.get(0).getName());
+        verify(customerRepository, times(1)).findAll();
+        verify(customerMapper, times(1)).customersToCustomerDTOs(any(List.class));
+    }
+
+    @Test
+    void testCreateCustomer() {
+        when(customerMapper.customerRequestToCustomer(any(CustomerRequest.class))).thenReturn(customer);
+        when(customerRepository.save(any(Customer.class))).thenReturn(customer);
+        when(customerMapper.customerToCustomerDTO(any(Customer.class))).thenReturn(customerDTO);
+
+        CustomerDTO result = customerService.createCustomer(customerRequest);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        assertEquals("John Doe", result.getName());
+        verify(customerMapper, times(1)).customerRequestToCustomer(customerRequest);
+        verify(customerRepository, times(1)).save(customer);
+        verify(customerMapper, times(1)).customerToCustomerDTO(customer);
+    }
+
+    @Test
+    void testCreateCustomer_WithNullName_ShouldStillCreate() {
+        CustomerRequest invalidRequest = new CustomerRequest();
+        invalidRequest.setName(null);
+
+        Customer nullNameCustomer = new Customer();
+        nullNameCustomer.setId(2L);
+        nullNameCustomer.setName(null);
+
+        CustomerDTO nullNameDTO = new CustomerDTO();
+        nullNameDTO.setId(2L);
+        nullNameDTO.setName(null);
+
+        when(customerMapper.customerRequestToCustomer(any(CustomerRequest.class))).thenReturn(nullNameCustomer);
+        when(customerRepository.save(any(Customer.class))).thenReturn(nullNameCustomer);
+        when(customerMapper.customerToCustomerDTO(any(Customer.class))).thenReturn(nullNameDTO);
+
+        CustomerDTO result = customerService.createCustomer(invalidRequest);
+
+        assertNotNull(result);
+        verify(customerRepository, times(1)).save(any(Customer.class));
+    }
+
+}
