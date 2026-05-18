@@ -4,6 +4,7 @@ import com.example.store.dto.OrderDTO;
 import com.example.store.dto.OrderRequest;
 import com.example.store.entity.Customer;
 import com.example.store.entity.Order;
+import com.example.store.exception.ResourceNotFoundException;
 import com.example.store.mapper.OrderMapper;
 import com.example.store.repository.CustomerRepository;
 import com.example.store.repository.OrderRepository;
@@ -39,8 +40,7 @@ public class OrderController {
         // Fetch the customer
         Customer customer = customerRepository
                 .findById(request.getCustomerId())
-                .orElseThrow(
-                        () -> new IllegalArgumentException("Customer not found with id: " + request.getCustomerId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", request.getCustomerId()));
 
         // Map request to order entity
         Order order = orderMapper.orderRequestToOrder(request);

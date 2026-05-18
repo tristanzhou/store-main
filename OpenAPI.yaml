@@ -173,6 +173,32 @@ components:
                 type: string
                 x-stoplight:
                   id: mq08x82g95zl9
+    ErrorResponse:
+      title: ErrorResponse
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Error timestamp
+        status:
+          type: integer
+          format: int32
+          description: HTTP status code
+        error:
+          type: string
+          description: Error type
+        message:
+          type: string
+          description: Error message
+        path:
+          type: string
+          description: Request path
+        details:
+          type: array
+          items:
+            type: string
+          description: Additional error details
 tags:
   - name: store
     description: store operations
