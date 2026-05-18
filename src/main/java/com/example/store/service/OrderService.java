@@ -2,12 +2,12 @@ package com.example.store.service;
 
 import com.example.store.dto.OrderDTO;
 import com.example.store.dto.OrderRequest;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface OrderService {
 
-    List<OrderDTO> getAllOrders();
+    Page<OrderDTO> getAllOrders(Pageable pageable);
 
     OrderDTO getOrderById(Long id);
 

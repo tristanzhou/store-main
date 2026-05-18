@@ -20,17 +20,30 @@ paths:
       summary: Get Orders
       tags:
         - store
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+          description: Page number (zero-indexed)
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+          description: Number of items per page
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/PageOrder'
       operationId: getOrders
-      description: Get all orders
+      description: Get all orders with pagination
     post:
       summary: Create Order
       tags:
@@ -84,17 +97,30 @@ paths:
       summary: Get Customers
       tags:
         - store
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+          description: Page number (zero-indexed)
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+          description: Number of items per page
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Customer'
+                $ref: '#/components/schemas/PageCustomer'
       operationId: getCustomers
-      description: Get all customers
+      description: Get all customers with pagination
   '/customers/search':
     get:
       summary: Search Customers by Name
@@ -250,6 +276,68 @@ components:
           items:
             type: string
           description: Additional error details
+    PageCustomer:
+      title: PageCustomer
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Customer'
+          description: List of customers on this page
+        pageable:
+          type: object
+          properties:
+            pageNumber:
+              type: integer
+              description: Current page number
+            pageSize:
+              type: integer
+              description: Page size
+        totalElements:
+          type: integer
+          format: int64
+          description: Total number of elements across all pages
+        totalPages:
+          type: integer
+          description: Total number of pages
+        first:
+          type: boolean
+          description: Whether this is the first page
+        last:
+          type: boolean
+          description: Whether this is the last page
+    PageOrder:
+      title: PageOrder
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+          description: List of orders on this page
+        pageable:
+          type: object
+          properties:
+            pageNumber:
+              type: integer
+              description: Current page number
+            pageSize:
+              type: integer
+              description: Page size
+        totalElements:
+          type: integer
+          format: int64
+          description: Total number of elements across all pages
+        totalPages:
+          type: integer
+          description: Total number of pages
+        first:
+          type: boolean
+          description: Whether this is the first page
+        last:
+          type: boolean
+          description: Whether this is the last page
 tags:
   - name: store
     description: store operations

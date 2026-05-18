@@ -11,6 +11,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -54,16 +58,16 @@ class CustomerServiceTest {
 
     @Test
     void testGetAllCustomers() {
-        when(customerRepository.findAll()).thenReturn(List.of(customer));
-        when(customerMapper.customersToCustomerDTOs(any(List.class))).thenReturn(List.of(customerDTO));
+        Page<Customer> customerPage = new PageImpl<>(List.of(customer));
+        when(customerRepository.findAll(any(Pageable.class))).thenReturn(customerPage);
+        when(customerMapper.customerToCustomerDTO(any(Customer.class))).thenReturn(customerDTO);
 
-        List<CustomerDTO> result = customerService.getAllCustomers();
+        Page<CustomerDTO> result = customerService.getAllCustomers(PageRequest.of(0, 20));
 
         assertNotNull(result);
-        assertEquals(1, result.size());
-        assertEquals("John Doe", result.get(0).getName());
-        verify(customerRepository, times(1)).findAll();
-        verify(customerMapper, times(1)).customersToCustomerDTOs(any(List.class));
+        assertEquals(1, result.getContent().size());
+        assertEquals("John Doe", result.getContent().get(0).getName());
+        verify(customerRepository, times(1)).findAll(any(Pageable.class));
     }
 
     @Test

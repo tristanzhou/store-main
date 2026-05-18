@@ -14,6 +14,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -70,16 +74,16 @@ class OrderServiceTest {
 
     @Test
     void testGetAllOrders() {
-        when(orderRepository.findAll()).thenReturn(List.of(order));
-        when(orderMapper.ordersToOrderDTOs(any(List.class))).thenReturn(List.of(orderDTO));
+        Page<Order> orderPage = new PageImpl<>(List.of(order));
+        when(orderRepository.findAll(any(Pageable.class))).thenReturn(orderPage);
+        when(orderMapper.orderToOrderDTO(any(Order.class))).thenReturn(orderDTO);
 
-        List<OrderDTO> result = orderService.getAllOrders();
+        Page<OrderDTO> result = orderService.getAllOrders(PageRequest.of(0, 20));
 
         assertNotNull(result);
-        assertEquals(1, result.size());
-        assertEquals("Test Order", result.get(0).getDescription());
-        verify(orderRepository, times(1)).findAll();
-        verify(orderMapper, times(1)).ordersToOrderDTOs(any(List.class));
+        assertEquals(1, result.getContent().size());
+        assertEquals("Test Order", result.getContent().get(0).getDescription());
+        verify(orderRepository, times(1)).findAll(any(Pageable.class));
     }
 
     @Test
@@ -134,14 +138,14 @@ class OrderServiceTest {
 
     @Test
     void testGetAllOrders_EmptyList() {
-        when(orderRepository.findAll()).thenReturn(List.of());
-        when(orderMapper.ordersToOrderDTOs(any(List.class))).thenReturn(List.of());
+        Page<Order> emptyPage = new PageImpl<>(List.of());
+        when(orderRepository.findAll(any(Pageable.class))).thenReturn(emptyPage);
 
-        List<OrderDTO> result = orderService.getAllOrders();
+        Page<OrderDTO> result = orderService.getAllOrders(PageRequest.of(0, 20));
 
         assertNotNull(result);
-        assertTrue(result.isEmpty());
-        verify(orderRepository, times(1)).findAll();
+        assertTrue(result.getContent().isEmpty());
+        verify(orderRepository, times(1)).findAll(any(Pageable.class));
     }
 
     @Test
