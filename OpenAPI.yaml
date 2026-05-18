@@ -95,6 +95,29 @@ paths:
                   $ref: '#/components/schemas/Customer'
       operationId: getCustomers
       description: Get all customers
+  '/customers/search':
+    get:
+      summary: Search Customers by Name
+      tags:
+        - store
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Substring to search in customer names (case-insensitive)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Customer'
+      operationId: searchCustomersByName
+      description: Find customers whose name contains the specified substring
     post:
       summary: Create Customer
       tags:

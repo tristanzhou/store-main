@@ -66,4 +66,25 @@ class CustomerControllerTests {
                 .andExpect(jsonPath("$..name").value("John Doe"));
     }
 
+    @Test
+    void testSearchCustomersByName() throws Exception {
+        when(customerService.searchCustomersByName("John")).thenReturn(List.of(customerDTO));
+
+        mockMvc.perform(get("/customers/search")
+                        .param("name", "John"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$..name").value("John Doe"));
+    }
+
+    @Test
+    void testSearchCustomersByName_EmptyResult() throws Exception {
+        when(customerService.searchCustomersByName("NonExistent")).thenReturn(List.of());
+
+        mockMvc.perform(get("/customers/search")
+                        .param("name", "NonExistent"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
 }

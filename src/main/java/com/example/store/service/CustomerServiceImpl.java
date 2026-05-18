@@ -26,6 +26,13 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<CustomerDTO> searchCustomersByName(String name) {
+        return customerMapper.customersToCustomerDTOs(
+                customerRepository.findByNameContainingIgnoreCase(name));
+    }
+
+    @Override
     public CustomerDTO createCustomer(CustomerRequest request) {
         Customer customer = customerMapper.customerRequestToCustomer(request);
         Customer savedCustomer = customerRepository.save(customer);

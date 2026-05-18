@@ -16,6 +16,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -102,6 +103,36 @@ class CustomerServiceTest {
 
         assertNotNull(result);
         verify(customerRepository, times(1)).save(any(Customer.class));
+    }
+
+    @Test
+    void testSearchCustomersByName() {
+        when(customerRepository.findByNameContainingIgnoreCase("John"))
+                .thenReturn(List.of(customer));
+        when(customerMapper.customersToCustomerDTOs(any(List.class)))
+                .thenReturn(List.of(customerDTO));
+
+        List<CustomerDTO> result = customerService.searchCustomersByName("John");
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("John Doe", result.get(0).getName());
+        verify(customerRepository, times(1)).findByNameContainingIgnoreCase("John");
+        verify(customerMapper, times(1)).customersToCustomerDTOs(any(List.class));
+    }
+
+    @Test
+    void testSearchCustomersByName_EmptyResult() {
+        when(customerRepository.findByNameContainingIgnoreCase("NonExistent"))
+                .thenReturn(List.of());
+        when(customerMapper.customersToCustomerDTOs(any(List.class)))
+                .thenReturn(List.of());
+
+        List<CustomerDTO> result = customerService.searchCustomersByName("NonExistent");
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(customerRepository, times(1)).findByNameContainingIgnoreCase("NonExistent");
     }
 
 }

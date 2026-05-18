@@ -9,6 +9,8 @@ public interface CustomerService {
 
     List<CustomerDTO> getAllCustomers();
 
+    List<CustomerDTO> searchCustomersByName(String name);
+
     CustomerDTO createCustomer(CustomerRequest request);
 
 }
