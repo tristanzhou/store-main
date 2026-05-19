@@ -51,19 +51,48 @@ paths:
       responses:
         '201':
           description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Bad Request - Validation Failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found - Customer or Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
       operationId: createOrder
-      description: Create a new order
+      description: Create a new order with required products (at least one)
       requestBody:
         content:
           application/json:
             schema:
               type: object
+              required:
+                - description
+                - customerId
+                - productIds
               properties:
-                id:
+                description:
+                  type: string
+                  description: Order description
+                customerId:
                   type: integer
                   format: int64
-                descriptioon:
-                  type: string
+                  description: ID of the customer placing the order
+                productIds:
+                  type: array
+                  items:
+                    type: integer
+                    format: int64
+                  description: List of product IDs to include in this order (at least one required)
+                  minItems: 1
   '/orders/{id}':
     get:
       summary: Get Order by ID

@@ -9,6 +9,7 @@ import com.example.store.exception.ResourceNotFoundException;
 import com.example.store.mapper.OrderMapper;
 import com.example.store.repository.CustomerRepository;
 import com.example.store.repository.OrderRepository;
+import com.example.store.repository.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,6 +44,9 @@ class OrderServiceTest {
     private CustomerRepository customerRepository;
 
     @Mock
+    private ProductRepository productRepository;
+
+    @Mock
     private OrderMapper orderMapper;
 
     @InjectMocks
@@ -62,6 +66,7 @@ class OrderServiceTest {
         orderRequest = new OrderRequest();
         orderRequest.setDescription("Test Order");
         orderRequest.setCustomerId(1L);
+        orderRequest.setProductIds(List.of(10L));
 
         order = new Order();
         order.setId(1L);
@@ -89,7 +94,12 @@ class OrderServiceTest {
 
     @Test
     void testCreateOrder_Success() {
+        Product product = new Product();
+        product.setId(10L);
+        product.setDescription("Widget");
+
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(productRepository.findById(10L)).thenReturn(Optional.of(product));
         when(orderMapper.orderRequestToOrder(any(OrderRequest.class))).thenReturn(order);
         when(orderRepository.save(any(Order.class))).thenReturn(order);
         when(orderMapper.orderToOrderDTO(any(Order.class))).thenReturn(orderDTO);
@@ -100,9 +110,66 @@ class OrderServiceTest {
         assertEquals(1L, result.getId());
         assertEquals("Test Order", result.getDescription());
         verify(customerRepository, times(1)).findById(1L);
+        verify(productRepository, times(1)).findById(10L);
         verify(orderMapper, times(1)).orderRequestToOrder(orderRequest);
         verify(orderRepository, times(1)).save(order);
         verify(orderMapper, times(1)).orderToOrderDTO(order);
+    }
+
+    @Test
+    void testCreateOrder_WithProducts_ShouldAttachProducts() {
+        Product product1 = new Product();
+        product1.setId(10L);
+        product1.setDescription("Widget");
+
+        Product product2 = new Product();
+        product2.setId(20L);
+        product2.setDescription("Gadget");
+
+        orderRequest.setProductIds(List.of(10L, 20L));
+
+        OrderDTO dtoWithProducts = new OrderDTO();
+        dtoWithProducts.setId(1L);
+        dtoWithProducts.setDescription("Test Order");
+        dtoWithProducts.setProductIds(List.of(10L, 20L));
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(productRepository.findById(10L)).thenReturn(Optional.of(product1));
+        when(productRepository.findById(20L)).thenReturn(Optional.of(product2));
+        when(orderMapper.orderRequestToOrder(any(OrderRequest.class))).thenReturn(order);
+        when(orderRepository.save(any(Order.class))).thenReturn(order);
+        when(orderMapper.orderToOrderDTO(any(Order.class))).thenReturn(dtoWithProducts);
+
+        OrderDTO result = orderService.createOrder(orderRequest);
+
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        assertNotNull(result.getProductIds());
+        assertEquals(2, result.getProductIds().size());
+        verify(customerRepository, times(1)).findById(1L);
+        verify(productRepository, times(1)).findById(10L);
+        verify(productRepository, times(1)).findById(20L);
+        verify(orderRepository, times(1)).save(order);
+    }
+
+    @Test
+    void testCreateOrder_ProductNotFound_ShouldThrowException() {
+        orderRequest.setProductIds(List.of(999L));
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(productRepository.findById(999L)).thenReturn(Optional.empty());
+        when(orderMapper.orderRequestToOrder(any(OrderRequest.class))).thenReturn(order);
+
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> orderService.createOrder(orderRequest)
+        );
+
+        assertTrue(exception.getMessage().contains("Product"));
+        assertTrue(exception.getMessage().contains("999"));
+        verify(customerRepository, times(1)).findById(1L);
+        verify(productRepository, times(1)).findById(999L);
+        verify(orderRepository, never()).save(any(Order.class));
     }
 
     @Test

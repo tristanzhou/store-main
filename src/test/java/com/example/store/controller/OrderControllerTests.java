@@ -49,6 +49,7 @@ class OrderControllerTests {
         orderRequest = new OrderRequest();
         orderRequest.setDescription("Test Order");
         orderRequest.setCustomerId(1L);
+        orderRequest.setProductIds(List.of(10L));
 
         orderDTO = new OrderDTO();
         orderDTO.setId(1L);
@@ -67,6 +68,52 @@ class OrderControllerTests {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.description").value("Test Order"))
                 .andExpect(jsonPath("$.customer.name").value("John Doe"));
+    }
+
+    @Test
+    void testCreateOrder_WithProducts() throws Exception {
+        orderRequest.setProductIds(List.of(10L, 20L));
+        orderDTO.setProductIds(List.of(10L, 20L));
+        when(orderService.createOrder(any(OrderRequest.class))).thenReturn(orderDTO);
+
+        mockMvc.perform(post("/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(orderRequest)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.description").value("Test Order"))
+                .andExpect(jsonPath("$.productIds").isArray())
+                .andExpect(jsonPath("$.productIds[0]").value(10))
+                .andExpect(jsonPath("$.productIds[1]").value(20));
+    }
+
+    @Test
+    void testCreateOrder_WithoutProducts_ShouldFailValidation() throws Exception {
+        OrderRequest requestWithoutProducts = new OrderRequest();
+        requestWithoutProducts.setDescription("Test Order");
+        requestWithoutProducts.setCustomerId(1L);
+        requestWithoutProducts.setProductIds(List.of());
+
+        mockMvc.perform(post("/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestWithoutProducts)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Validation Failed"));
+    }
+
+    @Test
+    void testCreateOrder_ProductNotFound_ShouldThrowException() throws Exception {
+        orderRequest.setProductIds(List.of(999L));
+        when(orderService.createOrder(any(OrderRequest.class)))
+                .thenThrow(new ResourceNotFoundException("Product", 999L));
+
+        mockMvc.perform(post("/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(orderRequest)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").exists());
     }
 
     @Test
