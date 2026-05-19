@@ -13,6 +13,7 @@ import com.example.store.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,7 +37,23 @@ public class OrderServiceImpl implements OrderService {
     public Page<OrderDTO> getAllOrders(Pageable pageable) {
         log.info("Fetching all orders - page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
 
-        Page<OrderDTO> result = orderRepository.findAll(pageable).map(orderMapper::orderToOrderDTO);
+        // Step 1: Get paginated order IDs (efficient pagination at DB level)
+        Page<Order> orderPage = orderRepository.findAllOrders(pageable);
+
+        if (orderPage.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
+        // Step 2: Extract order IDs
+        List<Long> orderIds = orderPage.getContent().stream().map(Order::getId).toList();
+
+        // Step 3: Fetch orders with customer and products using IDs (avoids N+1 queries)
+        List<Order> ordersWithDetails = orderRepository.findAllWithCustomerAndProductsByIds(orderIds);
+
+        // Step 4: Map to DTOs and recreate Page with correct metadata
+        List<OrderDTO> orderDTOs = orderMapper.ordersToOrderDTOs(ordersWithDetails);
+
+        Page<OrderDTO> result = new PageImpl<>(orderDTOs, pageable, orderPage.getTotalElements());
 
         log.debug("Retrieved {} orders", result.getTotalElements());
 

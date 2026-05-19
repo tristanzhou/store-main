@@ -8,6 +8,7 @@ import com.example.store.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +29,25 @@ public class CustomerServiceImpl implements CustomerService {
     public Page<CustomerDTO> getAllCustomers(Pageable pageable) {
         log.info("Fetching all customers - page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
 
-        Page<CustomerDTO> result = customerRepository.findAll(pageable).map(customerMapper::customerToCustomerDTO);
+        // Step 1: Get paginated customer IDs (efficient pagination at DB level)
+        Page<Customer> customerPage = customerRepository.findAllCustomers(pageable);
+
+        if (customerPage.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
+        // Step 2: Extract customer IDs
+        List<Long> customerIds = customerPage.getContent().stream()
+                .map(Customer::getId)
+                .toList();
+
+        // Step 3: Fetch customers with orders using IDs (avoids in-memory pagination)
+        List<Customer> customersWithOrders = customerRepository.findAllWithOrdersByIds(customerIds);
+
+        // Step 4: Map to DTOs and recreate Page with correct metadata
+        List<CustomerDTO> customerDTOs = customerMapper.customersToCustomerDTOs(customersWithOrders);
+
+        Page<CustomerDTO> result = new PageImpl<>(customerDTOs, pageable, customerPage.getTotalElements());
 
         log.debug("Retrieved {} customers", result.getTotalElements());
         return result;
