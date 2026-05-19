@@ -62,7 +62,7 @@ class OrderControllerTests {
     void testCreateOrder() throws Exception {
         when(orderService.createOrder(any(OrderRequest.class))).thenReturn(orderDTO);
 
-        mockMvc.perform(post("/orders")
+        mockMvc.perform(post("/api/v1/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(orderRequest)))
                 .andExpect(status().isCreated())
@@ -76,7 +76,7 @@ class OrderControllerTests {
         orderDTO.setProductIds(List.of(10L, 20L));
         when(orderService.createOrder(any(OrderRequest.class))).thenReturn(orderDTO);
 
-        mockMvc.perform(post("/orders")
+        mockMvc.perform(post("/api/v1/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(orderRequest)))
                 .andExpect(status().isCreated())
@@ -93,7 +93,7 @@ class OrderControllerTests {
         requestWithoutProducts.setCustomerId(1L);
         requestWithoutProducts.setProductIds(List.of());
 
-        mockMvc.perform(post("/orders")
+        mockMvc.perform(post("/api/v1/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestWithoutProducts)))
                 .andExpect(status().isBadRequest())
@@ -107,7 +107,7 @@ class OrderControllerTests {
         when(orderService.createOrder(any(OrderRequest.class)))
                 .thenThrow(new ResourceNotFoundException("Product", 999L));
 
-        mockMvc.perform(post("/orders")
+        mockMvc.perform(post("/api/v1/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(orderRequest)))
                 .andExpect(status().isNotFound())
@@ -121,7 +121,7 @@ class OrderControllerTests {
         when(orderService.getAllOrders(any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(orderDTO)));
 
-        mockMvc.perform(get("/orders"))
+        mockMvc.perform(get("/api/v1/orders"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].description").value("Test Order"))
                 .andExpect(jsonPath("$.content[0].customer.name").value("John Doe"))
@@ -133,7 +133,7 @@ class OrderControllerTests {
     void testGetOrderById() throws Exception {
         when(orderService.getOrderById(1L)).thenReturn(orderDTO);
 
-        mockMvc.perform(get("/orders/1"))
+        mockMvc.perform(get("/api/v1/orders/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.description").value("Test Order"))
@@ -148,7 +148,7 @@ class OrderControllerTests {
         when(orderService.getOrderById(999L))
                 .thenThrow(new ResourceNotFoundException("Order", 999L));
 
-        mockMvc.perform(get("/orders/999"))
+        mockMvc.perform(get("/api/v1/orders/999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.error").value("Not Found"))

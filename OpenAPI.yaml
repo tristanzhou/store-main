@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   title: store
   version: '1.0'
-  description: A simple store
+  description: A simple store API (v1)
   contact:
     name: SecuritEase Dev
     url: 'https://www.securitease.com'
@@ -12,10 +12,10 @@ info:
     name: Apache 2.0
     url: 'https://www.apache.org/licenses/LICENSE-2.0.htm'
 servers:
-  - url: 'http://localhost:8080'
-    description: dev
+  - url: 'http://localhost:8080/api/v1'
+    description: v1 API
 paths:
-  /orders:
+  /api/v1/orders:
     get:
       summary: Get Orders
       tags:
@@ -93,7 +93,7 @@ paths:
                     format: int64
                   description: List of product IDs to include in this order (at least one required)
                   minItems: 1
-  '/orders/{id}':
+  '/api/v1/orders/{id}':
     get:
       summary: Get Order by ID
       tags:
@@ -121,7 +121,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
       operationId: getOrderById
       description: Get a specific order by ID
-  /customers:
+  /api/v1/customers:
     get:
       summary: Get Customers
       tags:
@@ -150,7 +150,7 @@ paths:
                 $ref: '#/components/schemas/PageCustomer'
       operationId: getCustomers
       description: Get all customers with pagination
-  '/customers/search':
+  '/api/v1/customers/search':
     get:
       summary: Search Customers by Name
       tags:
@@ -193,7 +193,7 @@ paths:
                   format: int64
                 name:
                   type: string
-  /products:
+  /api/v1/products:
     get:
       summary: Get Products
       tags:
@@ -239,7 +239,7 @@ paths:
               properties:
                 description:
                   type: string
-  '/products/{id}':
+  '/api/v1/products/{id}':
     get:
       summary: Get Product by ID
       tags:

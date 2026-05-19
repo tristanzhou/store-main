@@ -52,7 +52,7 @@ class CustomerControllerTests {
     void testCreateCustomer() throws Exception {
         when(customerService.createCustomer(any(CustomerRequest.class))).thenReturn(customerDTO);
 
-        mockMvc.perform(post("/customers")
+        mockMvc.perform(post("/api/v1/customers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(customerRequest)))
                 .andExpect(status().isCreated())
@@ -64,7 +64,7 @@ class CustomerControllerTests {
         when(customerService.getAllCustomers(any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(customerDTO)));
 
-        mockMvc.perform(get("/customers"))
+        mockMvc.perform(get("/api/v1/customers"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].name").value("John Doe"));
     }
@@ -73,7 +73,7 @@ class CustomerControllerTests {
     void testSearchCustomersByName() throws Exception {
         when(customerService.searchCustomersByName("John")).thenReturn(List.of(customerDTO));
 
-        mockMvc.perform(get("/customers/search")
+        mockMvc.perform(get("/api/v1/customers/search")
                         .param("name", "John"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$..name").value("John Doe"));
@@ -83,7 +83,7 @@ class CustomerControllerTests {
     void testSearchCustomersByName_EmptyResult() throws Exception {
         when(customerService.searchCustomersByName("NonExistent")).thenReturn(List.of());
 
-        mockMvc.perform(get("/customers/search")
+        mockMvc.perform(get("/api/v1/customers/search")
                         .param("name", "NonExistent"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())

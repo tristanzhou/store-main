@@ -54,7 +54,7 @@ class ProductControllerTests {
     void testCreateProduct() throws Exception {
         when(productService.createProduct(any(ProductRequest.class))).thenReturn(productDTO);
 
-        mockMvc.perform(post("/products")
+        mockMvc.perform(post("/api/v1/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(productRequest)))
                 .andExpect(status().isCreated())
@@ -66,7 +66,7 @@ class ProductControllerTests {
         when(productService.getAllProducts(any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(productDTO)));
 
-        mockMvc.perform(get("/products"))
+        mockMvc.perform(get("/api/v1/products"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].description").value("Test Product"));
     }
@@ -75,7 +75,7 @@ class ProductControllerTests {
     void testGetProductById() throws Exception {
         when(productService.getProductById(1L)).thenReturn(productDTO);
 
-        mockMvc.perform(get("/products/1"))
+        mockMvc.perform(get("/api/v1/products/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.description").value("Test Product"))
@@ -87,7 +87,7 @@ class ProductControllerTests {
         when(productService.getProductById(999L))
                 .thenThrow(new ResourceNotFoundException("Product", 999L));
 
-        mockMvc.perform(get("/products/999"))
+        mockMvc.perform(get("/api/v1/products/999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.error").value("Not Found"));
