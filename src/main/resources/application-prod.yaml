@@ -1,0 +1,7 @@
+# Production logging (JSON format already configured in logback-spring.xml)
+logging:
+  level:
+    root: INFO
+    com.example.store: INFO
+    org.springframework.web: WARN
+    org.hibernate.SQL: WARN

@@ -1,0 +1,7 @@
+# Development logging (JSON format already configured in logback-spring.xml)
+logging:
+  level:
+    root: INFO
+    com.example.store: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
