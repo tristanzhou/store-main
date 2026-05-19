@@ -1,5 +1,6 @@
 package com.example.store.controller;
 
+import com.example.store.config.SecurityConfig;
 import com.example.store.dto.CustomerDTO;
 import com.example.store.dto.CustomerRequest;
 import com.example.store.service.CustomerService;
@@ -8,9 +9,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -24,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CustomerController.class)
+@Import(SecurityConfig.class)
 class CustomerControllerTests {
 
     @Autowired
@@ -49,6 +53,7 @@ class CustomerControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testCreateCustomer() throws Exception {
         when(customerService.createCustomer(any(CustomerRequest.class))).thenReturn(customerDTO);
 
@@ -60,6 +65,7 @@ class CustomerControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testGetAllCustomers() throws Exception {
         when(customerService.getAllCustomers(any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(customerDTO)));
@@ -70,6 +76,7 @@ class CustomerControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testGetAllCustomers_WithSorting() throws Exception {
         CustomerDTO customer1 = new CustomerDTO();
         customer1.setId(1L);
@@ -98,6 +105,7 @@ class CustomerControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testSearchCustomersByName() throws Exception {
         when(customerService.searchCustomersByName("John")).thenReturn(List.of(customerDTO));
 
@@ -108,6 +116,7 @@ class CustomerControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testSearchCustomersByName_EmptyResult() throws Exception {
         when(customerService.searchCustomersByName("NonExistent")).thenReturn(List.of());
 

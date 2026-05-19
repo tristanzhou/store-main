@@ -1,5 +1,6 @@
 package com.example.store.controller;
 
+import com.example.store.config.SecurityConfig;
 import com.example.store.dto.ProductDTO;
 import com.example.store.dto.ProductRequest;
 import com.example.store.exception.ResourceNotFoundException;
@@ -9,9 +10,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -25,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ProductController.class)
+@Import(SecurityConfig.class)
 class ProductControllerTests {
 
     @Autowired
@@ -51,6 +55,7 @@ class ProductControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN", "USER"})
     void testCreateProduct() throws Exception {
         when(productService.createProduct(any(ProductRequest.class))).thenReturn(productDTO);
 
@@ -62,6 +67,7 @@ class ProductControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testGetAllProducts() throws Exception {
         when(productService.getAllProducts(any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(productDTO)));
@@ -72,6 +78,7 @@ class ProductControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testGetAllProducts_WithSorting() throws Exception {
         ProductDTO product1 = new ProductDTO();
         product1.setId(1L);
@@ -100,6 +107,7 @@ class ProductControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testGetProductById() throws Exception {
         when(productService.getProductById(1L)).thenReturn(productDTO);
 
@@ -111,6 +119,7 @@ class ProductControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testGetProductById_NotFound() throws Exception {
         when(productService.getProductById(999L))
                 .thenThrow(new ResourceNotFoundException("Product", 999L));

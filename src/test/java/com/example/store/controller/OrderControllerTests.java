@@ -1,5 +1,6 @@
 package com.example.store.controller;
 
+import com.example.store.config.SecurityConfig;
 import com.example.store.dto.OrderCustomerDTO;
 import com.example.store.dto.OrderDTO;
 import com.example.store.dto.OrderRequest;
@@ -10,9 +11,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -26,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(OrderController.class)
+@Import(SecurityConfig.class)
 class OrderControllerTests {
 
     @Autowired
@@ -59,6 +63,7 @@ class OrderControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN", "USER"})
     void testCreateOrder() throws Exception {
         when(orderService.createOrder(any(OrderRequest.class))).thenReturn(orderDTO);
 
@@ -71,6 +76,7 @@ class OrderControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN", "USER"})
     void testCreateOrder_WithProducts() throws Exception {
         orderRequest.setProductIds(List.of(10L, 20L));
         orderDTO.setProductIds(List.of(10L, 20L));
@@ -87,6 +93,7 @@ class OrderControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN", "USER"})
     void testCreateOrder_WithoutProducts_ShouldFailValidation() throws Exception {
         OrderRequest requestWithoutProducts = new OrderRequest();
         requestWithoutProducts.setDescription("Test Order");
@@ -102,6 +109,7 @@ class OrderControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN", "USER"})
     void testCreateOrder_ProductNotFound_ShouldThrowException() throws Exception {
         orderRequest.setProductIds(List.of(999L));
         when(orderService.createOrder(any(OrderRequest.class)))
@@ -117,6 +125,7 @@ class OrderControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testGetOrder() throws Exception {
         when(orderService.getAllOrders(any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(orderDTO)));
@@ -130,6 +139,7 @@ class OrderControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testGetOrder_WithSorting() throws Exception {
         OrderDTO order1 = new OrderDTO();
         order1.setId(1L);
@@ -158,6 +168,7 @@ class OrderControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testGetOrderById() throws Exception {
         when(orderService.getOrderById(1L)).thenReturn(orderDTO);
 
@@ -172,6 +183,7 @@ class OrderControllerTests {
     }
 
     @Test
+    @WithMockUser(username = "user", roles = {"USER"})
     void testGetOrderById_NotFound() throws Exception {
         when(orderService.getOrderById(999L))
                 .thenThrow(new ResourceNotFoundException("Order", 999L));
