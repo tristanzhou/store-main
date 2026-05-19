@@ -45,6 +45,9 @@ dependencies {
     // Structured logging
     implementation 'net.logstash.logback:logstash-logback-encoder:7.4'
 
+    // Swagger/OpenAPI documentation (dev profile only)
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.0'
+
     implementation 'org.mapstruct:mapstruct:1.6.2'
     implementation 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
     annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
