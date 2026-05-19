@@ -5,3 +5,24 @@ logging:
     com.example.store: INFO
     org.springframework.web: WARN
     org.hibernate.SQL: WARN
+
+# Application health check configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
