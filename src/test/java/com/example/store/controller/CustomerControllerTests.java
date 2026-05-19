@@ -70,6 +70,34 @@ class CustomerControllerTests {
     }
 
     @Test
+    void testGetAllCustomers_WithSorting() throws Exception {
+        CustomerDTO customer1 = new CustomerDTO();
+        customer1.setId(1L);
+        customer1.setName("Alice");
+
+        CustomerDTO customer2 = new CustomerDTO();
+        customer2.setId(2L);
+        customer2.setName("Bob");
+
+        CustomerDTO customer3 = new CustomerDTO();
+        customer3.setId(3L);
+        customer3.setName("Charlie");
+
+        when(customerService.getAllCustomers(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(customer3, customer2, customer1)));
+
+        mockMvc.perform(get("/api/v1/customers")
+                        .param("page", "0")
+                        .param("size", "10")
+                        .param("sortBy", "name")
+                        .param("sortDir", "DESC"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].name").value("Charlie"))
+                .andExpect(jsonPath("$.content[1].name").value("Bob"))
+                .andExpect(jsonPath("$.content[2].name").value("Alice"));
+    }
+
+    @Test
     void testSearchCustomersByName() throws Exception {
         when(customerService.searchCustomersByName("John")).thenReturn(List.of(customerDTO));
 

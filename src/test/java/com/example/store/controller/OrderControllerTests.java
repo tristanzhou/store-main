@@ -130,6 +130,34 @@ class OrderControllerTests {
     }
 
     @Test
+    void testGetOrder_WithSorting() throws Exception {
+        OrderDTO order1 = new OrderDTO();
+        order1.setId(1L);
+        order1.setDescription("First Order");
+
+        OrderDTO order2 = new OrderDTO();
+        order2.setId(2L);
+        order2.setDescription("Second Order");
+
+        OrderDTO order3 = new OrderDTO();
+        order3.setId(3L);
+        order3.setDescription("Third Order");
+
+        when(orderService.getAllOrders(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(order3, order2, order1)));
+
+        mockMvc.perform(get("/api/v1/orders")
+                        .param("page", "0")
+                        .param("size", "10")
+                        .param("sortBy", "id")
+                        .param("sortDir", "DESC"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(3))
+                .andExpect(jsonPath("$.content[1].id").value(2))
+                .andExpect(jsonPath("$.content[2].id").value(1));
+    }
+
+    @Test
     void testGetOrderById() throws Exception {
         when(orderService.getOrderById(1L)).thenReturn(orderDTO);
 

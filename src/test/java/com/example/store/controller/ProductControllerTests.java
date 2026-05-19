@@ -72,6 +72,34 @@ class ProductControllerTests {
     }
 
     @Test
+    void testGetAllProducts_WithSorting() throws Exception {
+        ProductDTO product1 = new ProductDTO();
+        product1.setId(1L);
+        product1.setDescription("Apple");
+
+        ProductDTO product2 = new ProductDTO();
+        product2.setId(2L);
+        product2.setDescription("Banana");
+
+        ProductDTO product3 = new ProductDTO();
+        product3.setId(3L);
+        product3.setDescription("Cherry");
+
+        when(productService.getAllProducts(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(product1, product2, product3)));
+
+        mockMvc.perform(get("/api/v1/products")
+                        .param("page", "0")
+                        .param("size", "10")
+                        .param("sortBy", "description")
+                        .param("sortDir", "ASC"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].description").value("Apple"))
+                .andExpect(jsonPath("$.content[1].description").value("Banana"))
+                .andExpect(jsonPath("$.content[2].description").value("Cherry"));
+    }
+
+    @Test
     void testGetProductById() throws Exception {
         when(productService.getProductById(1L)).thenReturn(productDTO);
 

@@ -35,6 +35,21 @@ paths:
             type: integer
             default: 20
           description: Number of items per page
+        - name: sortBy
+          in: query
+          required: false
+          schema:
+            type: string
+            default: id
+          description: Field to sort by (e.g., id, name, description)
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            default: ASC
+            enum: [ASC, DESC]
+          description: Sort direction (ascending or descending)
       responses:
         '200':
           description: OK
@@ -141,6 +156,21 @@ paths:
             type: integer
             default: 20
           description: Number of items per page
+        - name: sortBy
+          in: query
+          required: false
+          schema:
+            type: string
+            default: id
+          description: Field to sort by (e.g., id, name, description)
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            default: ASC
+            enum: [ASC, DESC]
+          description: Sort direction (ascending or descending)
       responses:
         '200':
           description: OK
@@ -213,6 +243,21 @@ paths:
             type: integer
             default: 20
           description: Number of items per page
+        - name: sortBy
+          in: query
+          required: false
+          schema:
+            type: string
+            default: id
+          description: Field to sort by (e.g., id, name, description)
+        - name: sortDir
+          in: query
+          required: false
+          schema:
+            type: string
+            default: ASC
+            enum: [ASC, DESC]
+          description: Sort direction (ascending or descending)
       responses:
         '200':
           description: OK
